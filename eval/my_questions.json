@@ -1,0 +1,4 @@
+[
+ {"q": "Replace this with a real question, for example: Domlur to Hebbal at 7 pm", "from": "Domlur", "to": "Hebbal"},
+ {"q": "last metro from Trinity", "expect": "Purple Line"}
+]

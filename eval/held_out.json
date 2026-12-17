@@ -1,0 +1,140 @@
+[
+ {
+  "q": "Jayadeva to Whitefield around 4 pm",
+  "from": "Jayadeva",
+  "to": "Whitefield"
+ },
+ {
+  "q": "going from Malleshwaram to Indiranagar, 11am",
+  "from": "Malleshwaram",
+  "to": "Indiranagar"
+ },
+ {
+  "q": "Domlur to Majestic 8:15pm",
+  "from": "Domlur",
+  "to": "Majestic"
+ },
+ {
+  "q": "best way to reach airport from Hebbal?",
+  "from": "Hebbal",
+  "to": "International Airport"
+ },
+ {
+  "q": "Kudlu Gate to MG Road metro at 9.30 am",
+  "from": "Kudlu Gate",
+  "to": "Mahatma Gandhi Road",
+  "expect": "Yellow Line"
+ },
+ {
+  "q": "Nagasandra to Silk Institute on Monday 7 am",
+  "from": "Nagasandra",
+  "to": "Silk Institute",
+  "expect": "Green Line"
+ },
+ {
+  "q": "I live in Basavanagudi and work at Electronic City, how do I travel?",
+  "from": "Basavanagudi",
+  "to": "Electronic City"
+ },
+ {
+  "q": "Shivajinagar -> Koramangala 6pm",
+  "from": "Shivajinagar",
+  "to": "Koramangala"
+ },
+ {
+  "q": "Can you tell me the bus from KR Market to Banashankari",
+  "from": "Market",
+  "to": "Banashankari"
+ },
+ {
+  "q": "Sarjapur to Marathahalli tomorrow morning 8 am",
+  "from": "Sarjapur",
+  "to": "Marathahalli"
+ },
+ {
+  "q": "rajaji nagar to lalbagh 3 pm",
+  "from": "Rajajinagar",
+  "to": "Lalbagh"
+ },
+ {
+  "q": "yeshwantpur railway station to silk board at 10 pm",
+  "from": "Yesh",
+  "to": "Central Silk Board"
+ },
+ {
+  "q": "Hulimavu to Jayadeva Hospital by metro at 10 am",
+  "from": "Hulimavu",
+  "to": "Jayadeva",
+  "expect": "Pink Line"
+ },
+ {
+  "q": "Cubbon Park to Vidhana Soudha at 1 pm",
+  "from": "Cubbon Park",
+  "to": "Vidhana Soudha"
+ },
+ {
+  "q": "Kengeri to Majestic first thing in the morning 5:30 am",
+  "from": "Kengeri",
+  "to": "Majestic"
+ },
+ {
+  "q": "when does the metro close at Jayanagar",
+  "expect": "Green Line"
+ },
+ {
+  "q": "what time is the first train at Whitefield",
+  "expect": "Purple Line"
+ },
+ {
+  "q": "how many stations does the green line have",
+  "expect": "32 stations"
+ },
+ {
+  "q": "500D bus stops",
+  "expect": "500-D"
+ },
+ {
+  "q": "which bus is KIA 8",
+  "expect": "Electronic City"
+ },
+ {
+  "q": "Does the purple line go to Challaghatta?",
+  "expect": "Challaghatta"
+ },
+ {
+  "q": "trinity station last train sunday",
+  "expect": "Purple Line"
+ },
+ {
+  "q": "bus 201-G",
+  "expect": "201-G"
+ },
+ {
+  "q": "which line is Ragigudda on",
+  "expect": "Yellow Line"
+ },
+ {
+  "q": "Mysuru to Majestic",
+  "expect": "could not find"
+ },
+ {
+  "q": "is there a blue line to the airport",
+  "expect": "could not find"
+ },
+ {
+  "q": "last metro from Koyambedu",
+  "expect": "could not find"
+ },
+ {
+  "q": "how much is an auto from Indiranagar",
+  "expect": "I can plan"
+ },
+ {
+  "q": "weather in bangalore today",
+  "expect": "I can plan"
+ },
+ {
+  "q": "tell me a joke about traffic",
+  "expect": "I can plan"
+ }
+]

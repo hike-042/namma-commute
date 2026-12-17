@@ -1,0 +1,26 @@
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#7A1F67"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3EFF6"
+textColor = "#2A1B33"
+borderColor = "#D9D0E0"
+baseRadius = "8px"
+font = "AnekAll, sans-serif"
+headingFont = "BalooAll, sans-serif"
+
+[[theme.fontFaces]]
+family = "AnekAll"
+url = "app/static/anek-latin-latin-wght-normal.woff2"
+weight = "100 800"
+
+[[theme.fontFaces]]
+family = "BalooAll"
+url = "app/static/baloo-tamma-2-latin-wght-normal.woff2"
+weight = "400 800"

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.streamlit/secrets.toml
+.pytest_cache/
+recordings/
+data/*.zip
+data/*.part

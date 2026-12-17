@@ -1,0 +1,15 @@
+langgraph>=1.0
+langchain-core>=1.0
+langchain-groq>=1.0
+pydantic>=2
+numpy>=2
+safetensors>=0.4
+pandas>=2.2
+scipy>=1.14
+scikit-learn>=1.5,<1.14
+streamlit>=1.50
+pydeck>=0.9
+gtfs-realtime-bindings>=1.0
+wordllama>=0.4
+tokenizers>=0.20,<1
+pytest>=8
