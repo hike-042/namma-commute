@@ -1,6 +1,7 @@
 """Checks planned journeys against the original timetable files, plus the agent's safety steps."""
 import csv
 import io
+import json
 import random
 import time
 import zipfile
@@ -9,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from commute import agent, live
+from commute import agent, learn, live
 from commute.agent import ask, numbers, parse_rules
 from commute.build_data import DATA
 from commute.knowledge import get_places, get_retriever
@@ -228,3 +229,21 @@ def test_live_delay(net, monkeypatch):
     assert check(lambda: make_feed(net, leg, 420)) == 420
     assert check(lambda: make_feed(net, leg, 420, age=3600)) is None      # old feed
     assert check(down) is None
+
+
+def test_bot_learns_and_app_reads_it(net, monkeypatch, tmp_path):
+    j = net.options(stop("indiranagar")["stops"], stop("silk board")["stops"], 9 * 3600, DAY)[0]
+    leg = next(l for l in j["legs"] if l["type"] == "ride")
+    monkeypatch.setattr(learn, "download", lambda timeout=8: make_feed(net, leg, 420))
+    file = tmp_path / "delays.json"
+    assert learn.run(file) == 1
+    assert learn.run(file) in (0, 1)             # the same feed is not counted twice in the same second
+    stats = json.loads(file.read_text())
+    route = net.route_of(leg["pattern"])["gtfs_id"]
+    key = f"w{leg['depart'] // 3600:02d}"
+    n, total, late = stats["routes"][route][key]
+    assert total == 420 * n and late == n
+    monkeypatch.setattr(live, "_learned", {"at": time.time(), "routes": {route: {key: [40, 12000, 10]}}})
+    assert live.usual_delay(net, leg, DAY) == (300, 0.25, 40)
+    monkeypatch.setattr(live, "_learned", {"at": time.time(), "routes": {route: {key: [3, 900, 3]}}})
+    assert live.usual_delay(net, leg, DAY) is None      # too few buses to say anything

@@ -1,0 +1,39 @@
+# Reads the live bus feed 4 times, 3 minutes apart, every half hour, and updates delays.json
+# on the live-data branch. That branch always holds a single commit, so the repo stays small.
+name: learn delays
+on:
+  schedule:
+    - cron: "7,37 0-18 * * *"      # UTC. 5:37 am to 12:07 am in India
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: learn-delays
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: commute
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "gtfs-realtime-bindings>=1.0"
+      - name: Get what was learned so far
+        run: |
+          if git ls-remote --exit-code origin refs/heads/live-data; then
+            git fetch --depth 1 origin live-data
+            git show FETCH_HEAD:delays.json > /tmp/delays.json
+          fi
+      - run: python -m commute.learn /tmp/delays.json 4 180
+      - name: Save
+        run: |
+          mkdir /tmp/out && cp /tmp/delays.json /tmp/out/ && cd /tmp/out
+          echo "Written by the learn delays workflow. Live data: https://api.reclaim.city/docs/ (from BMTC public tracking)." > README.md
+          git init -q -b live-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Delays learned up to $(date -u +%FT%RZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live-data

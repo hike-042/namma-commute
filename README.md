@@ -4,6 +4,7 @@ One place to plan trips across BMTC buses and Namma Metro in Bengaluru.
 
 - **Plan a trip:** bus and metro together, with fares, tight-change warnings and a backup if you miss your ride
 - **Live bus delays:** shows if your bus is late or early today, when it is being tracked
+- **How late a route usually is:** a small bot watches live buses all day and learns this for each route and hour
 - **Last way home:** the latest you can leave tonight and still get back
 - **Meet halfway:** metro stations that are fair for two people
 - **Ask a question:** "last metro from Majestic", "where does bus 500-D go?"
@@ -80,6 +81,7 @@ the search knows, so these numbers compare methods. They are not real-world accu
 | `commute/knowledge.py` | Place names, text cards, search |
 | `commute/ml.py` | Embeddings, intent classifier, rank fusion |
 | `commute/live.py` | Live delays and the recorder |
+| `commute/learn.py` | The bot that learns usual delays, run by GitHub on a schedule |
 | `commute/agent.py` | The LangGraph agent |
 | `app.py` | The screen |
 
@@ -124,7 +126,7 @@ Please ask reclaim.city before recording for weeks.
 
 ## Next steps
 
-1. Record a few weeks of live delays, then train a delay model on them.
+1. Train a delay model once the bot has a few weeks of data.
 2. Rank trips by the chance of making each change.
 3. Walking routes from OpenStreetMap instead of straight lines.
 4. Questions collected from real commuters.

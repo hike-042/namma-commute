@@ -5,6 +5,7 @@ It updates about every 3 minutes and covers buses only, not the metro.
 """
 import csv
 import gzip
+import json
 import time
 import urllib.request
 from collections import defaultdict
@@ -67,6 +68,27 @@ def delay_for(net, leg, day):
     route = net.route_of(leg["pattern"])["gtfs_id"]
     near = [r for r in by_stop().get(net.stops[leg["from"]]["id"], []) if r["route"] == route and abs(r["due"] - due) <= 60]
     return min(near, key=lambda r: abs(r["due"] - due))["delay"] if near else None
+
+
+LEARNED = "https://raw.githubusercontent.com/hike-042/namma-commute/live-data/delays.json"
+MIN_BUSES = 20           # say nothing about a route until this many buses were seen
+_learned = {"at": 0.0, "routes": {}}
+
+
+def usual_delay(net, leg, day):
+    """What the bot learned for this route, hour and day type: (average seconds late, share late, buses seen) or None."""
+    if net.is_metro[leg["from"]]:
+        return None
+    if time.time() - _learned["at"] > 1800:
+        _learned["at"] = time.time()
+        try:
+            with urllib.request.urlopen(LEARNED, timeout=6) as r:
+                _learned["routes"] = json.load(r)["routes"]
+        except Exception:                       # keep whatever we had
+            pass
+    key = f"{'w' if day.weekday() < 5 else 'e'}{leg['depart'] // 3600 % 24:02d}"
+    n, total, late = _learned["routes"].get(net.route_of(leg["pattern"])["gtfs_id"], {}).get(key, (0, 0, 0))
+    return (total / n, late / n, n) if n >= MIN_BUSES else None
 
 
 def record(folder="recordings", every=180):

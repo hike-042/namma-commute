@@ -18,7 +18,7 @@ if not os.getenv("GROQ_API_KEY"):
 
 from commute.agent import IST, ask, if_missed, last_way_home, meet_halfway, minutes, plan   # noqa: E402
 from commute.knowledge import get_places, get_retriever   # noqa: E402
-from commute.live import delay_for                       # noqa: E402
+from commute.live import delay_for, usual_delay                       # noqa: E402
 from commute.network import clock, get_network            # noqa: E402
 
 LINES = {"Purple": "#8C2877", "Green": "#009933", "Yellow": "#F2C200", "Pink": "#E6479C"}
@@ -158,6 +158,11 @@ def show_journey(journey, origin, destination, day):
                 text = "on time" if abs(late) < 90 else f"{wait} min {'late' if late > 0 else 'early'}"
                 st.html(f'<p class="nc-note live">Live: bus {escape(name)} is running {text}, about {clock(leg["depart"] + late)} at '
                         f'{escape(net.stops[leg["from"]]["name"])}.</p>')
+    for leg in rides:
+        if usual := usual_delay(net, leg, day):
+            mean, share, seen = usual
+            st.html(f'<p class="nc-note">Bus {escape(net.route_of(leg["pattern"])["number"])} is 5 min or more late on {share:.0%} of '
+                    f'trips around this hour, from {seen} buses seen live.</p>')
     for change in net.changes(journey):
         if change["after_bus"] and change["spare"] < 300:
             st.html(f'<p class="nc-note">Tight change at {escape(net.stops[change["stop"]]["name"])}: only '
