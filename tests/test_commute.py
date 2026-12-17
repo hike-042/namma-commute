@@ -235,14 +235,14 @@ def test_bot_learns_and_app_reads_it(net, monkeypatch, tmp_path):
     j = net.options(stop("indiranagar")["stops"], stop("silk board")["stops"], 9 * 3600, DAY)[0]
     leg = next(l for l in j["legs"] if l["type"] == "ride")
     monkeypatch.setattr(learn, "download", lambda timeout=8: make_feed(net, leg, 420))
+    assert DAY >= datetime.now(agent.IST).date() or pytest.skip("test day has passed")
     file = tmp_path / "delays.json"
     assert learn.run(file) == 1
-    assert learn.run(file) in (0, 1)             # the same feed is not counted twice in the same second
-    stats = json.loads(file.read_text())
+    time.sleep(1.1)
+    learn.run(file)                             # a newer feed with the same bus: still counted once
     route = net.route_of(leg["pattern"])["gtfs_id"]
     key = f"w{leg['depart'] // 3600:02d}"
-    n, total, late = stats["routes"][route][key]
-    assert total == 420 * n and late == n
+    assert json.loads(file.read_text())["routes"] == {route: {key: [1, 420, 1]}}
     monkeypatch.setattr(live, "_learned", {"at": time.time(), "routes": {route: {key: [40, 12000, 10]}}})
     assert live.usual_delay(net, leg, DAY) == (300, 0.25, 40)
     monkeypatch.setattr(live, "_learned", {"at": time.time(), "routes": {route: {key: [3, 900, 3]}}})

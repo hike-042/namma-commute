@@ -5,6 +5,7 @@ GitHub runs it on a schedule, see .github/workflows/learn-delays.yml.
 
 Run once yourself:  python -m commute.learn delays.json
 """
+import hashlib
 import json
 import sys
 import time
@@ -14,6 +15,7 @@ from pathlib import Path
 from .live import IST, STALE, download, read_feed
 
 MAX_DELAY = 1800         # the feed can match a bus to the wrong trip, so ignore gaps over 30 minutes
+VERSION = 2              # raise this when the counting changes, so old numbers are not mixed in
 LATE = 300               # "late" means 5 minutes or more
 
 
@@ -22,26 +24,42 @@ def slot(when):
     return f"{'w' if when.weekday() < 5 else 'e'}{when.hour:02d}"
 
 
-def add(stats, rows):
-    """Counts each bus once, at its next stop. Each entry is [buses seen, total delay in seconds, buses late]."""
-    seen = set()
+def add(stats, rows, made):
+    """Counts each trip once per hour and day, at its next stop, however often the feed is read.
+
+    Each entry is [buses seen, total delay in seconds, buses late].
+    """
+    day = f"{datetime.fromtimestamp(made, IST):%Y-%m-%d}"
+    if stats["today"]["day"] != day:
+        stats["today"] = {"day": day, "counted": []}
+    counted, seen, new = set(stats["today"]["counted"]), set(), 0
     for r in rows:
-        if r["trip"] in seen:
+        if r["trip"] in seen or r["due"] + r["delay"] < made - 60:      # only the first stop still ahead
             continue
         seen.add(r["trip"])
-        if abs(r["delay"]) > MAX_DELAY:
-            continue
         key = slot(datetime.fromtimestamp(r["due"], IST))
+        mark = hashlib.md5(f"{r['trip']}{key}".encode()).hexdigest()[:8]
+        if mark in counted:
+            continue
+        counted.add(mark)
+        if abs(r["delay"]) > MAX_DELAY:
+            stats["ignored"] += 1
+            continue
         entry = stats["routes"].setdefault(r["route"], {}).setdefault(key, [0, 0, 0])
         entry[0] += 1
         entry[1] += r["delay"]
         entry[2] += r["delay"] >= LATE
-    return len(seen)
+        new += 1
+    stats["today"]["counted"] = sorted(counted)
+    return new
 
 
 def run(path, times=1, every=180):
     path = Path(path)
-    stats = json.loads(path.read_text()) if path.exists() else {"since": f"{datetime.now(IST):%Y-%m-%d}", "reads": 0, "routes": {}}
+    stats = json.loads(path.read_text()) if path.exists() else {}
+    if stats.get("version") != VERSION:
+        stats = {"version": VERSION, "since": f"{datetime.now(IST):%Y-%m-%d}", "reads": 0, "ignored": 0, "routes": {},
+                 "today": {"day": "", "counted": []}}
     worked = 0
     for i in range(times):
         if i:
@@ -51,7 +69,7 @@ def run(path, times=1, every=180):
             if time.time() - made > STALE or made == stats.get("feed_time"):
                 print("Feed has nothing new")
                 continue
-            print("Buses read:", add(stats, rows))
+            print("New buses counted:", add(stats, rows, made))
             stats.update(feed_time=made, updated=f"{datetime.now(IST):%Y-%m-%d %H:%M}", reads=stats["reads"] + 1)
             worked += 1
         except Exception as e:
